@@ -2,8 +2,14 @@ package com.example.springb.models;
 
 import java.time.LocalDate;
 
+/**
+ * Tabla tecnicos. La tabla solo guarda idUsuario, idEspecialidad, fechaContratacion y disponibilidad;
+ * nombre, apellidos, teléfono y correo salen de usuarios, y especialidad de especialidades (JOIN).
+ */
 public class Tecnico {
     private Long id;
+    private Long idUsuario;
+    private Long idEspecialidad;
     private String nombre;
     private String apellidos;
     private String telefono;
@@ -14,9 +20,11 @@ public class Tecnico {
 
     public Tecnico() {}
 
-    public Tecnico(Long id, String nombre, String apellidos, String telefono, String correo,
-                   String especialidad, LocalDate fechaContratacion, String disponibilidad) {
+    public Tecnico(Long id, Long idUsuario, Long idEspecialidad, String nombre, String apellidos, String telefono,
+                   String correo, String especialidad, LocalDate fechaContratacion, String disponibilidad) {
         this.id = id;
+        this.idUsuario = idUsuario;
+        this.idEspecialidad = idEspecialidad;
         this.nombre = nombre;
         this.apellidos = apellidos;
         this.telefono = telefono;
@@ -28,6 +36,12 @@ public class Tecnico {
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public Long getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(Long idUsuario) { this.idUsuario = idUsuario; }
+
+    public Long getIdEspecialidad() { return idEspecialidad; }
+    public void setIdEspecialidad(Long idEspecialidad) { this.idEspecialidad = idEspecialidad; }
 
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
