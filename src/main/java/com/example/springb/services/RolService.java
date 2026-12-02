@@ -2,65 +2,106 @@ package com.example.springb.services;
 
 import com.example.springb.dto.CreateRolRequest;
 import com.example.springb.models.Rol;
-import com.example.springb.structures.CustomLinkedList;
+import com.example.springb.repositories.RolRepository;
+import com.example.springb.security.Roles;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
+/**
+ * Reglas de los roles. Los datos se guardan en la tabla roles de Neon (RolRepository), la misma que usa
+ * la autenticación, por eso los nombres se guardan en minúsculas y los roles base no se pueden cambiar.
+ */
 @Service
 public class RolService {
-    private final CustomLinkedList<Rol> roles;
-    private Long nextId = 1L;
 
-    public RolService() {
-        this.roles = new CustomLinkedList<>();
-        cargarDatosIniciales();
-    }
+    /** Roles que usa la autenticación: no se pueden renombrar ni eliminar. */
+    private static final Set<String> ROLES_BASE = Set.of(Roles.ADMIN, Roles.TECNICO, Roles.CIUDADANO);
 
-    private void cargarDatosIniciales() {
-        guardar("Administrador", "Gestión total del sistema y alta de empleados");
-        guardar("Operadora central", "Monitoreo y despacho desde el centro operativo");
-        guardar("Técnico", "Atención de reportes y mantenimiento en campo");
-        guardar("Ciudadano", "Consulta pública del estado de la red");
+    private final RolRepository roles;
+
+    public RolService(RolRepository roles) {
+        this.roles = roles;
     }
 
     public List<Rol> obtenerTodos() {
-        return roles.toList();
+        return roles.listar();
     }
 
     public Optional<Rol> obtenerPorId(Long id) {
-        return roles.find(r -> r.getIdRol().equals(id));
+        return roles.buscarPorId(id);
     }
 
-    /**
-     * Valida los datos y crea el rol con estado "activo".
-     * Lanza IllegalArgumentException si algún dato no es válido
-     * e IllegalStateException si ya existe un rol con ese nombre.
-     */
+    /** Igual que obtenerPorId, pero responde 404 si el rol no existe. */
+    public Rol obtener(Long id) {
+        return roles.buscarPorId(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el rol con id " + id));
+    }
+
+    /** Crea el rol con estado "activo". 400 si un dato no es válido y 409 si el nombre ya existe. */
     public Rol crear(CreateRolRequest request) {
+        validar(request);
+        String nombre = normalizar(request.getNombreRol());
+        if (roles.existeNombre(nombre, null)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe el rol " + nombre);
+        }
+        return roles.crear(nombre, limpiar(request.getDescripcion()));
+    }
+
+    /** Cambia el nombre y la descripción. 404 si no existe, 400 si es un rol base que se quiere renombrar y 409 si el nombre ya existe. */
+    public Rol actualizar(Long id, CreateRolRequest request) {
+        Rol actual = obtener(id);
+        validar(request);
+        String nombre = normalizar(request.getNombreRol());
+        if (ROLES_BASE.contains(actual.getNombreRol()) && !actual.getNombreRol().equals(nombre)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El rol " + actual.getNombreRol() + " lo usa la autenticación y no se puede renombrar");
+        }
+        if (roles.existeNombre(nombre, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe el rol " + nombre);
+        }
+        roles.actualizar(id, nombre, limpiar(request.getDescripcion()));
+        return obtener(id);
+    }
+
+    /** Borra el rol. 404 si no existe, 400 si es un rol base y 409 si hay usuarios con ese rol. */
+    public void eliminar(Long id) {
+        Rol actual = obtener(id);
+        if (ROLES_BASE.contains(actual.getNombreRol())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El rol " + actual.getNombreRol() + " lo usa la autenticación y no se puede eliminar");
+        }
+        try {
+            roles.eliminar(id);
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede eliminar el rol: hay usuarios que lo tienen");
+        }
+    }
+
+    private void validar(CreateRolRequest request) {
         if (request == null) {
-            throw new IllegalArgumentException("El cuerpo de la petición es obligatorio");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El cuerpo de la petición es obligatorio");
         }
         if (request.getNombreRol() == null || request.getNombreRol().isBlank()
-                || request.getNombreRol().trim().length() > 50) {
-            throw new IllegalArgumentException("nombreRol es obligatorio y tiene máximo 50 caracteres");
+                || request.getNombreRol().trim().length() > 40) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "nombreRol es obligatorio y tiene máximo 40 caracteres");
         }
-        if (request.getDescripcion() != null && request.getDescripcion().length() > 255) {
-            throw new IllegalArgumentException("descripcion tiene máximo 255 caracteres");
+        if (request.getDescripcion() != null && request.getDescripcion().length() > 150) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "descripcion tiene máximo 150 caracteres");
         }
-
-        String nombre = request.getNombreRol().trim();
-        if (roles.find(r -> r.getNombreRol().equalsIgnoreCase(nombre)).isPresent()) {
-            throw new IllegalStateException("Ya existe el rol " + nombre);
-        }
-        String descripcion = request.getDescripcion() != null ? request.getDescripcion().trim() : null;
-        return guardar(nombre, descripcion);
     }
 
-    private Rol guardar(String nombre, String descripcion) {
-        Rol rol = new Rol(nextId++, nombre, descripcion, "activo");
-        roles.add(rol);
-        return rol;
+    /** Los roles se guardan en minúsculas, como los compara la autenticación ("tecnico", no "Técnico"). */
+    private String normalizar(String nombre) {
+        return nombre.trim().toLowerCase();
+    }
+
+    private String limpiar(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.trim();
     }
 }
