@@ -9,9 +9,9 @@ import com.example.springb.security.Roles;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/reportes")
@@ -38,18 +38,15 @@ public class ReporteController {
     /** Atiende el reporte que lleva más tiempo esperando (lo saca de la cola). 404 si la cola está vacía. */
     @PostMapping("/pendientes/atender")
     @RequiereRol({Roles.ADMIN, Roles.TECNICO})
-    public ResponseEntity<?> atenderSiguiente() {
-        return reporteService.atenderSiguiente()
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(Map.of("mensaje", "No hay reportes pendientes por atender")));
+    public ResponseEntity<Reporte> atenderSiguiente() {
+        Reporte reporte = reporteService.atenderSiguiente()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No hay reportes pendientes por atender"));
+        return ResponseEntity.ok(reporte);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Reporte> obtenerReporte(@PathVariable Long id) {
-        return reporteService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(reporteService.obtener(id));
     }
 
     @PostMapping
