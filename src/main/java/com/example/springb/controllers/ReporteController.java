@@ -3,6 +3,8 @@ package com.example.springb.controllers;
 import com.example.springb.dto.CreateReporteRequest;
 import com.example.springb.models.Reporte;
 import com.example.springb.services.ReporteService;
+import com.example.springb.security.RequiereRol;
+import com.example.springb.security.Roles;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,12 +29,14 @@ public class ReporteController {
 
     /** Cola de reportes sin asignar, del primero al último en llegar. */
     @GetMapping("/pendientes")
+    @RequiereRol({Roles.ADMIN, Roles.TECNICO})
     public ResponseEntity<List<Reporte>> listarPendientes() {
         return ResponseEntity.ok(reporteService.obtenerPendientes());
     }
 
     /** Atiende el reporte que lleva más tiempo esperando (lo saca de la cola). 404 si la cola está vacía. */
     @PostMapping("/pendientes/atender")
+    @RequiereRol({Roles.ADMIN, Roles.TECNICO})
     public ResponseEntity<?> atenderSiguiente() {
         return reporteService.atenderSiguiente()
                 .<ResponseEntity<?>>map(ResponseEntity::ok)

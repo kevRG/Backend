@@ -3,6 +3,8 @@ package com.example.springb.controllers;
 import com.example.springb.dto.CreateDepositoDTO;
 import com.example.springb.models.Deposito;
 import com.example.springb.services.DepositoService;
+import com.example.springb.security.RequiereRol;
+import com.example.springb.security.Roles;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,11 +22,13 @@ public class DepositoController {
     }
 
     @GetMapping
+    @RequiereRol({Roles.ADMIN, Roles.TECNICO})
     public ResponseEntity<List<Deposito>> listarDepositos() {
         return ResponseEntity.ok(depositoService.obtenerTodos());
     }
 
     @GetMapping("/{id}")
+    @RequiereRol({Roles.ADMIN, Roles.TECNICO})
     public ResponseEntity<Deposito> obtenerDeposito(@PathVariable Long id) {
         return depositoService.obtenerPorId(id)
                 .map(ResponseEntity::ok)
@@ -32,6 +36,7 @@ public class DepositoController {
     }
 
     @PostMapping
+    @RequiereRol(Roles.ADMIN)
     public ResponseEntity<Deposito> crearDeposito(@RequestBody CreateDepositoDTO dto) {
         Deposito creado = depositoService.crear(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
