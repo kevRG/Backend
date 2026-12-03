@@ -3,6 +3,8 @@ package com.example.springb.controllers;
 import com.example.springb.dto.CreateColoniaRequest;
 import com.example.springb.models.Colonia;
 import com.example.springb.services.ColoniaService;
+import com.example.springb.security.RequiereRol;
+import com.example.springb.security.Roles;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,6 +35,7 @@ public class ColoniaController {
     }
 
     @PostMapping
+    @RequiereRol(Roles.ADMIN)
     public ResponseEntity<?> crearColonia(@RequestBody CreateColoniaRequest request) {
         try {
             Colonia creada = coloniaService.crear(request);
