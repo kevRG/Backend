@@ -1,5 +1,6 @@
 package com.example.springb.controllers;
 
+import com.example.springb.dto.CambiarEstadoReporteRequest;
 import com.example.springb.dto.CreateReporteRequest;
 import com.example.springb.models.Reporte;
 import com.example.springb.services.ReporteService;
@@ -52,12 +53,28 @@ public class ReporteController {
     }
 
     @PostMapping
-    public ResponseEntity<?> crearReporte(@RequestBody CreateReporteRequest request) {
-        try {
-            Reporte creado = reporteService.crear(request);
-            return ResponseEntity.status(HttpStatus.CREATED).body(creado);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
-        }
+    public ResponseEntity<Reporte> crearReporte(@RequestBody CreateReporteRequest request) {
+        Reporte creado = reporteService.crear(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
+    }
+
+    @PutMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Reporte> actualizarReporte(@PathVariable Long id, @RequestBody CreateReporteRequest request) {
+        return ResponseEntity.ok(reporteService.actualizar(id, request));
+    }
+
+    /** Cambia el estado, la prioridad o los dos. */
+    @PatchMapping("/{id}/estado")
+    @RequiereRol({Roles.ADMIN, Roles.TECNICO})
+    public ResponseEntity<Reporte> cambiarEstado(@PathVariable Long id, @RequestBody CambiarEstadoReporteRequest request) {
+        return ResponseEntity.ok(reporteService.cambiarEstado(id, request.estado(), request.nivelPrioridad()));
+    }
+
+    @DeleteMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Void> eliminarReporte(@PathVariable Long id) {
+        reporteService.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }
