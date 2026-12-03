@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/roles")
@@ -36,14 +35,21 @@ public class RolController {
 
     @PostMapping
     @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<?> crearRol(@RequestBody CreateRolRequest request) {
-        try {
-            Rol creado = rolService.crear(request);
-            return ResponseEntity.status(HttpStatus.CREATED).body(creado);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("mensaje", e.getMessage()));
-        }
+    public ResponseEntity<Rol> crearRol(@RequestBody CreateRolRequest request) {
+        Rol creado = rolService.crear(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
+    }
+
+    @PutMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Rol> actualizarRol(@PathVariable Long id, @RequestBody CreateRolRequest request) {
+        return ResponseEntity.ok(rolService.actualizar(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Void> eliminarRol(@PathVariable Long id) {
+        rolService.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }

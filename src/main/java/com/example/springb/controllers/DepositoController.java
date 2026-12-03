@@ -41,4 +41,17 @@ public class DepositoController {
         Deposito creado = depositoService.crear(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
+
+    @PutMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Deposito> actualizarDeposito(@PathVariable Long id, @RequestBody CreateDepositoDTO dto) {
+        return ResponseEntity.ok(depositoService.actualizar(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Void> eliminarDeposito(@PathVariable Long id) {
+        depositoService.eliminar(id);
+        return ResponseEntity.noContent().build();
+    }
 }

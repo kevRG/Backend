@@ -1,5 +1,6 @@
 package com.example.springb.controllers;
 
+import com.example.springb.dto.CambiarEstadoUsuarioRequest;
 import com.example.springb.dto.CreateUsuarioDTO;
 import com.example.springb.models.Usuario;
 import com.example.springb.services.UsuarioService;
@@ -40,5 +41,25 @@ public class UsuarioController {
     public ResponseEntity<Usuario> crear(@RequestBody CreateUsuarioDTO dto) {
         Usuario creado = usuarioService.crear(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
+    }
+
+    @PutMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Usuario> actualizar(@PathVariable Long id, @RequestBody CreateUsuarioDTO dto) {
+        return ResponseEntity.ok(usuarioService.actualizar(id, dto));
+    }
+
+    /** Activa o desactiva la cuenta. */
+    @PatchMapping("/{id}/estado")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Usuario> cambiarEstado(@PathVariable Long id, @RequestBody CambiarEstadoUsuarioRequest request) {
+        return ResponseEntity.ok(usuarioService.cambiarEstado(id, request.estado()));
+    }
+
+    @DeleteMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        usuarioService.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }

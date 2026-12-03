@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/colonias")
@@ -36,14 +35,21 @@ public class ColoniaController {
 
     @PostMapping
     @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<?> crearColonia(@RequestBody CreateColoniaRequest request) {
-        try {
-            Colonia creada = coloniaService.crear(request);
-            return ResponseEntity.status(HttpStatus.CREATED).body(creada);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("mensaje", e.getMessage()));
-        }
+    public ResponseEntity<Colonia> crearColonia(@RequestBody CreateColoniaRequest request) {
+        Colonia creada = coloniaService.crear(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(creada);
+    }
+
+    @PutMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Colonia> actualizarColonia(@PathVariable Long id, @RequestBody CreateColoniaRequest request) {
+        return ResponseEntity.ok(coloniaService.actualizar(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Void> eliminarColonia(@PathVariable Long id) {
+        coloniaService.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }
