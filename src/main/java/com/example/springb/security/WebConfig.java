@@ -19,9 +19,11 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        /* /api/publico/** es la portada (index.html), que se ve sin iniciar sesión: solo regresa totales. */
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/api/**")
-                .excludePathPatterns("/api/auth/login", "/api/auth/registro", "/api/health", "/api/health/**");
+                .excludePathPatterns("/api/auth/login", "/api/auth/registro", "/api/health", "/api/health/**",
+                        "/api/publico/**");
     }
 
     @Override
