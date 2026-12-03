@@ -41,4 +41,17 @@ public class TecnicoController {
         Tecnico creado = tecnicoService.crear(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
+
+    @PutMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Tecnico> actualizarTecnico(@PathVariable Long id, @RequestBody CreateTecnicoDTO dto) {
+        return ResponseEntity.ok(tecnicoService.actualizar(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<Void> eliminarTecnico(@PathVariable Long id) {
+        tecnicoService.eliminar(id);
+        return ResponseEntity.noContent().build();
+    }
 }
