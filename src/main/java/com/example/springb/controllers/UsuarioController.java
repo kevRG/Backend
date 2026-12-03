@@ -31,9 +31,7 @@ public class UsuarioController {
     @GetMapping("/{id}")
     @RequiereRol(Roles.ADMIN)
     public ResponseEntity<Usuario> buscarPorId(@PathVariable Long id) {
-        return usuarioService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(usuarioService.obtener(id));
     }
 
     @PostMapping

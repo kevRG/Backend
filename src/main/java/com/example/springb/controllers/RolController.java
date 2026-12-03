@@ -28,9 +28,7 @@ public class RolController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Rol> obtenerRol(@PathVariable Long id) {
-        return rolService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(rolService.obtener(id));
     }
 
     @PostMapping

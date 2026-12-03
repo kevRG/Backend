@@ -30,9 +30,7 @@ public class TecnicoController {
     @GetMapping("/{id}")
     @RequiereRol({Roles.ADMIN, Roles.TECNICO})
     public ResponseEntity<Tecnico> obtenerTecnico(@PathVariable Long id) {
-        return tecnicoService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(tecnicoService.obtener(id));
     }
 
     @PostMapping
