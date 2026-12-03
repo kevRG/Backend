@@ -2,8 +2,15 @@ package com.example.springb.models;
 
 import java.time.LocalDate;
 
+/**
+ * Tabla depositos. idRed e idColonia forman la llave foránea hacia redes_colonias;
+ * nombreColonia no es columna de depositos: se obtiene con JOIN a colonias.
+ */
 public class Deposito {
     private Long id;
+    private Long idRed;
+    private Long idColonia;
+    private String nombreColonia;
     private String nombreDeposito;
     private Double capacidadLitros;
     private Double nivelActualLitros;
@@ -14,9 +21,13 @@ public class Deposito {
 
     public Deposito() {}
 
-    public Deposito(Long id, String nombreDeposito, Double capacidadLitros, Double nivelActualLitros,
-                    String tipoDeposito, String ubicacion, LocalDate fechaInstalacion, String estado) {
+    public Deposito(Long id, Long idRed, Long idColonia, String nombreColonia, String nombreDeposito,
+                    Double capacidadLitros, Double nivelActualLitros, String tipoDeposito, String ubicacion,
+                    LocalDate fechaInstalacion, String estado) {
         this.id = id;
+        this.idRed = idRed;
+        this.idColonia = idColonia;
+        this.nombreColonia = nombreColonia;
         this.nombreDeposito = nombreDeposito;
         this.capacidadLitros = capacidadLitros;
         this.nivelActualLitros = nivelActualLitros;
@@ -28,6 +39,15 @@ public class Deposito {
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public Long getIdRed() { return idRed; }
+    public void setIdRed(Long idRed) { this.idRed = idRed; }
+
+    public Long getIdColonia() { return idColonia; }
+    public void setIdColonia(Long idColonia) { this.idColonia = idColonia; }
+
+    public String getNombreColonia() { return nombreColonia; }
+    public void setNombreColonia(String nombreColonia) { this.nombreColonia = nombreColonia; }
 
     public String getNombreDeposito() { return nombreDeposito; }
     public void setNombreDeposito(String nombreDeposito) { this.nombreDeposito = nombreDeposito; }
