@@ -3,6 +3,8 @@ package com.example.springb.controllers;
 import com.example.springb.dto.CreateUsuarioDTO;
 import com.example.springb.models.Usuario;
 import com.example.springb.services.UsuarioService;
+import com.example.springb.security.RequiereRol;
+import com.example.springb.security.Roles;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,11 +22,13 @@ public class UsuarioController {
     }
 
     @GetMapping
+    @RequiereRol(Roles.ADMIN)
     public ResponseEntity<List<Usuario>> listar() {
         return ResponseEntity.ok(usuarioService.listarTodos());
     }
 
     @GetMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
     public ResponseEntity<Usuario> buscarPorId(@PathVariable Long id) {
         return usuarioService.buscarPorId(id)
                 .map(ResponseEntity::ok)
@@ -32,6 +36,7 @@ public class UsuarioController {
     }
 
     @PostMapping
+    @RequiereRol(Roles.ADMIN)
     public ResponseEntity<Usuario> crear(@RequestBody CreateUsuarioDTO dto) {
         Usuario creado = usuarioService.crear(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
