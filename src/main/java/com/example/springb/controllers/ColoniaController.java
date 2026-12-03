@@ -28,9 +28,7 @@ public class ColoniaController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Colonia> obtenerColonia(@PathVariable Long id) {
-        return coloniaService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(coloniaService.obtener(id));
     }
 
     @PostMapping
