@@ -3,6 +3,8 @@ package com.example.springb.controllers;
 import com.example.springb.dto.CreateRolRequest;
 import com.example.springb.models.Rol;
 import com.example.springb.services.RolService;
+import com.example.springb.security.RequiereRol;
+import com.example.springb.security.Roles;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,6 +35,7 @@ public class RolController {
     }
 
     @PostMapping
+    @RequiereRol(Roles.ADMIN)
     public ResponseEntity<?> crearRol(@RequestBody CreateRolRequest request) {
         try {
             Rol creado = rolService.crear(request);
