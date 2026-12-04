@@ -10,6 +10,9 @@ public class CreateDepositoDTO {
     private String ubicacion;
     private LocalDate fechaInstalacion;
     private String estado;
+    /* La red que lo alimenta y su colonia: van juntas y deben estar ligadas en redes_colonias. */
+    private Long idRed;
+    private Long idColonia;
 
     public CreateDepositoDTO() {}
 
@@ -44,4 +47,10 @@ public class CreateDepositoDTO {
 
     public String getEstado() { return estado; }
     public void setEstado(String estado) { this.estado = estado; }
+
+    public Long getIdRed() { return idRed; }
+    public void setIdRed(Long idRed) { this.idRed = idRed; }
+
+    public Long getIdColonia() { return idColonia; }
+    public void setIdColonia(Long idColonia) { this.idColonia = idColonia; }
 }
