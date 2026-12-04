@@ -1,120 +1,166 @@
 # AguaAlerta · API
 
-API REST del sistema **AguaAlerta**, una plataforma para monitorear la red hídrica municipal: depósitos, reportes ciudadanos, técnicos, colonias y usuarios del sistema.
+API REST del sistema **AguaAlerta**, una plataforma para monitorear la red hídrica municipal: depósitos, sensores, reportes ciudadanos, técnicos, colonias y usuarios.
+
+- **API publicada (Render):** `<URL de Render>`
+- **Frontend:** [github.com/kevRG/Frontend](https://github.com/kevRG/Frontend)
 
 ## Descripción
 
-AguaAlerta ayuda a que el municipio vea el estado de la red de agua y atienda más rápido los problemas como fugas, falta de agua o baja presión.
+AguaAlerta ayuda al municipio a ver el estado de la red de agua y a atender más rápido problemas como fugas, falta de agua o baja presión.
 
 - **Problema que resuelve:** los reportes de problemas con el agua se reciben y atienden de forma lenta y desordenada.
-- **Objetivos principales:**
-    - Registrar los reportes de los ciudadanos y atenderlos en orden de llegada.
-    - Consultar los depósitos de agua y su nivel actual.
-    - Gestionar a los técnicos, las colonias, los roles y los usuarios del sistema.
-- **Contexto:** es la API del mismo sistema cuyas pantallas construimos en Plataformas Abiertas 1 ([Frontend](https://github.com/kevRG/Frontend)). En este parcial los datos viven **en memoria**, dentro de estructuras de datos propias. La base de datos (PostgreSQL en Neon) solo está conectada y se comprueba con `/api/health/db`.
+- **Objetivos:**
+  - Registrar los reportes de los ciudadanos y atenderlos en orden de llegada.
+  - Consultar los depósitos, sus sensores y su nivel actual.
+  - Gestionar técnicos, asignaciones, colonias, roles y usuarios.
 
-## Tecnologías Utilizadas
+Los datos se guardan en **PostgreSQL (Neon)** y se consultan con **JdbcTemplate**. Los valores siempre se pasan con `?`, nunca concatenados en el SQL.
 
-- Java 17
-- Spring Boot 4 (Web MVC y JDBC)
-- Gradle
-- PostgreSQL (Neon)
+## Tecnologías
+
+- Java 17 y Spring Boot 4 (Web MVC, JDBC y Validation)
+- PostgreSQL en Neon
+- JWT (`com.auth0:java-jwt`) y BCrypt (`spring-security-crypto`)
+- Gradle, Docker y Render
 - Postman
 
-## Requisitos Previos
+## Integrantes
 
-- JDK 17 o superior
-- Una base de datos PostgreSQL y sus credenciales
-- Postman, para probar los endpoints
-- Editor de código (recomendamos IntelliJ IDEA o VS Code)
+- **Kevin Reyes González** · GitHub: [@kevRG](https://github.com/kevRG)
+- **Mikel Novas** · GitHub: [@MikeelNov](https://github.com/MikeelNov)
 
-No necesitas instalar Gradle, porque el proyecto incluye su wrapper (`gradlew`).
+## Estructura del proyecto
 
-## Instalación
-
-1. Clona este repositorio:
-
-   ```bash
-   git clone https://github.com/kevRG/Backend.git
-Entra a la carpeta del proyecto:
-cd Backend
-Crea el archivo .env a partir de .env.example:
-cp .env.example .env
-Abre .env y escribe las credenciales de tu base de datos:
-DB_URL=jdbc:postgresql://<host>/<base_de_datos>?sslmode=require
-DB_USER=<usuario>
-DB_PASSWORD=<contraseña>
-El archivo .env está en .gitignore, así que nunca se sube a GitHub.
-
-Uso
-Arranca el proyecto:
-./gradlew bootRun
-En Windows (CMD o PowerShell) usa gradlew.bat bootRun.
-
-La API queda disponible en http://localhost:8080.
-Comprueba que el servidor y la base de datos funcionan:
-GET http://localhost:8080/api/health responde OK.
-GET http://localhost:8080/api/health/db responde Database OK.
-Importa en Postman la colección postman/AguaAlerta.postman_collection.json. Usa la variable baseUrl (http://localhost:8080) y tiene una carpeta por módulo.
-Módulos y Endpoints
-Cada módulo tiene su propio controller, service, model y DTO. Cada service empieza con al menos 3 registros de ejemplo.
-
-Health (no cuenta como módulo)
-Método	Ruta	Respuesta
-GET	/api/health	200 OK
-GET	/api/health/db	200 Database OK (ejecuta SELECT 1)
-Usuarios
-Método	Ruta	Respuesta
-GET	/api/usuarios	200 con la lista
-GET	/api/usuarios/{id}	200 con el usuario, o 404
-POST	/api/usuarios	201 con el usuario creado
-Roles
-Método	Ruta	Respuesta
-GET	/api/roles	200 con la lista
-GET	/api/roles/{id}	200 con el rol, o 404
-POST	/api/roles	201 con el rol creado · 400 datos inválidos · 409 nombre repetido
-Colonias
-Método	Ruta	Respuesta
-GET	/api/colonias	200 con la lista
-GET	/api/colonias/{id}	200 con la colonia, o 404
-POST	/api/colonias	201 con la colonia creada · 400 datos inválidos · 409 nombre repetido
-Depósitos
-Método	Ruta	Respuesta
-GET	/api/depositos	200 con la lista
-GET	/api/depositos/{id}	200 con el depósito, o 404
-POST	/api/depositos	201 con el depósito creado
-Técnicos
-Método	Ruta	Respuesta
-GET	/api/tecnicos	200 con la lista
-GET	/api/tecnicos/{id}	200 con el técnico, o 404
-POST	/api/tecnicos	201 con el técnico creado
-Reportes
-Método	Ruta	Respuesta
-GET	/api/reportes	200 con la lista
-GET	/api/reportes/{id}	200 con el reporte, o 404
-POST	/api/reportes	201 con el reporte creado (entra a la cola de pendientes) · 400 datos inválidos
-GET	/api/reportes/pendientes	200 con los reportes sin asignar, en orden de llegada
-POST	/api/reportes/pendientes/atender	200 con el reporte que más tiempo lleva esperando, ya marcado “En proceso” · 404 si la cola está vacía
-Estructuras de Datos
-Las dos estructuras son implementaciones propias hechas con nodos y están en el paquete structures. Las dos tienen un método toList() que convierte sus datos a List para poder responder en JSON.
-
-Estructura	Clase	Dónde se usa
-Lista ligada simple	CustomLinkedList<T> (con Node<T>)	Guarda en memoria los registros de todos los módulos (UsuarioService, RolService, ColoniaService, DepositoService, TecnicoService y ReporteService). Tiene add, find (búsqueda por condición, usada en GET /{id} y para evitar duplicados) y toList.
-Cola (FIFO)	Cola<T> (con Node<T>)	En ReporteService guarda los reportes “Sin asignar”. Cada reporte nuevo se encola, y POST /api/reportes/pendientes/atender desencola el reporte que llegó primero y lo marca “En proceso”.
-Estructura del Proyecto
+```
 src/main/java/com/example/springb/
-├── controllers/   # Reciben las peticiones y regresan las respuestas
-├── services/      # Lógica y datos en memoria
-├── models/        # Usuario, Rol, Colonia, Deposito, Tecnico, Reporte
-├── dto/           # Lo que manda el cliente (sin id)
-└── structures/    # Node, CustomLinkedList, Cola
-postman/           # Colección de Postman (v2.1)
-Autores
-Kevin Reyes González
+├── controllers/   # Reciben la petición y regresan la respuesta
+├── services/      # Reglas y validaciones (por ejemplo, 404 si no existe)
+├── repositories/  # Consultas SQL con JdbcTemplate
+├── models/        # Lo que se lee de la base
+├── dto/           # Lo que manda el cliente y lo que regresa la autenticación
+├── security/      # JWT, @RequiereRol, roles y CORS
+├── errors/        # ManejadorErrores: todos los errores responden { "message": "..." }
+└── structures/    # Lista ligada y cola propias
+sql/               # Scripts de la base de datos
+postman/           # Colección de Postman
+```
 
-GitHub: @kevRG
-Email: tu-email@ejemplo.com
-Mikel Novas
+## Requisitos
 
-GitHub: @MikeelNov
-Email: tu-email@ejemplo.com
+- JDK 17 o superior (Gradle viene incluido con `gradlew`)
+- Una base de datos PostgreSQL (Neon) con las tablas del sistema
+- Postman, para probar los endpoints
+
+## Variables de entorno
+
+Copia `.env.example` a `.env` y escribe tus valores. El `.env` está en `.gitignore` y **nunca se sube**.
+
+| Variable | Para qué sirve |
+|---|---|
+| `DB_URL` | URL JDBC de Neon, por ejemplo `jdbc:postgresql://<host>/<base>?sslmode=require` |
+| `DB_USER` | Usuario de la base |
+| `DB_PASSWORD` | Contraseña de la base |
+| `JWT_SECRET` | Texto secreto con el que se firman los tokens |
+| `CORS_ORIGENES` | Dirección del frontend en Vercel. En local ya se acepta `http://localhost:*` |
+| `PORT` | Opcional; por defecto 8080. Render lo asigna solo |
+| `JWT_EXPIRACION_HORAS` | Opcional; horas que dura el token (por defecto 8) |
+
+## Base de datos
+
+Las tablas se crean con el script del diseño de la base de datos. Después, en el SQL Editor de Neon y **una sola vez**:
+
+1. `sql/auth.sql`: agrega los roles `administrador`, `tecnico` y `ciudadano`, y hace únicos el correo y el nombre del rol.
+2. `sql/evidencias.sql`: permite guardar las fotos de los reportes.
+
+## Cómo correrlo
+
+```bash
+git clone https://github.com/kevRG/Backend.git
+cd Backend
+./gradlew bootRun
+```
+
+En Windows usa `gradlew.bat bootRun`. La API queda en `http://localhost:8080`; comprueba `GET /api/health` y `GET /api/health/db`.
+
+## Autenticación y roles
+
+1. `POST /api/auth/registro` crea una cuenta. No permite crear administradores.
+2. `POST /api/auth/login` regresa `token` y `user`.
+3. El token se manda en cada petición: `Authorization: Bearer <token>`.
+
+Todas las rutas `/api/**` piden token, menos login, registro, `/api/health/**` y `/api/publico/**`. Sin token o con uno inválido responden **401**. Si el rol no tiene permiso, **403**.
+
+| Rol | Qué puede hacer |
+|---|---|
+| `administrador` | Todo: usuarios, roles, catálogos, infraestructura, depósitos, técnicos, viviendas, reportes y asignaciones |
+| `tecnico` | Consultar depósitos, sensores, técnicos, reportes, viviendas y asignaciones; cambiar el estado de un reporte, atender la cola, registrar lecturas, subir evidencias y marcar notificaciones |
+| `ciudadano` | Iniciar sesión, consultar reportes, colonias y roles, y levantar reportes |
+
+El primer administrador se crea registrando una cuenta y cambiando su rol en Neon:
+
+```sql
+UPDATE usuarios
+SET id_rol = (SELECT id_rol FROM roles WHERE nombre_rol = 'administrador')
+WHERE correo = '<correo>';
+```
+
+## Errores
+
+Todos los errores responden `{ "message": "..." }`: **400** datos inválidos, **401** sin sesión, **403** sin permiso, **404** no existe y **409** registro repetido o con datos relacionados.
+
+## Endpoints
+
+Leer = administrador y técnico. Gestionar = crear, editar y eliminar, solo administrador.
+
+| Ruta | Métodos | Permisos |
+|---|---|---|
+| `/api/health`, `/api/health/db` | GET | Público |
+| `/api/publico/resumen`, `/api/publico/colonias` | GET | Público |
+| `/api/auth/registro`, `/api/auth/login` | POST | Público |
+| `/api/auth/yo` | GET | Cualquier sesión |
+| `/api/usuarios`, `/{id}` | GET, POST, PUT, DELETE; `PATCH /{id}/estado` | Administrador |
+| `/api/roles`, `/{id}` | GET (cualquier sesión), POST, PUT, DELETE | Gestionar: administrador |
+| `/api/colonias`, `/{id}` | GET (cualquier sesión), POST, PUT, DELETE | Gestionar: administrador |
+| `/api/municipios`, `/api/fuentes` | GET, POST, PUT, DELETE | Leer / gestionar |
+| `/api/codigos-postales` (`?idMunicipio=`), `/{codigo}` | GET, POST, PUT, DELETE | Leer / gestionar |
+| `/api/redes`, `/api/tuberias` (`?idRed=`) | GET, POST, PUT, DELETE | Leer / gestionar |
+| `/api/redes-colonias` (`?idRed=`, `?idColonia=`), `/{idRed}/{idColonia}` | GET, POST, PUT, DELETE | Leer / gestionar |
+| `/api/depositos`, `/{id}` | GET, POST, PUT, DELETE | Leer / gestionar |
+| `/api/modelos-sensor`, `/api/sensores` (`?idDeposito=`) | GET, POST, PUT, DELETE | Leer / gestionar |
+| `/api/lecturas` (`?idSensor=`, `?idDeposito=`) | GET, POST (también técnico), PUT, DELETE | Leer / gestionar |
+| `/api/abastecimientos` (`?idDeposito=`, `?idFuente=`) | GET, POST, PUT, DELETE | Leer / gestionar |
+| `/api/tecnicos`, `/{id}` | GET, POST, PUT, DELETE | Leer / gestionar |
+| `/api/especialidades` | GET | Administrador |
+| `/api/categorias`, `/api/ciudadanos` | GET, GET `/{id}` | Leer |
+| `/api/viviendas` (`?idCiudadano=`), `/{id}` | GET, POST, PUT | Leer / gestionar |
+| `/api/reportes`, `/{id}` | GET y POST (cualquier sesión), PUT, DELETE | Gestionar: administrador |
+| `/api/reportes/{id}/estado` | PATCH | Administrador y técnico |
+| `/api/reportes/pendientes`, `/pendientes/atender` | GET, POST | Administrador y técnico |
+| `/api/reportes/{id}/asignaciones` | POST | Administrador |
+| `/api/asignaciones` (`?idReporte=`, `?idTecnico=`), `/{id}` | GET | Leer |
+| `/api/reportes/{id}/evidencias`, `/api/evidencias` (`?idReporte=`) | POST y PUT (también técnico), GET, DELETE | Leer / gestionar |
+| `/api/notificaciones` (`?leida=`), `/{id}` | GET, POST, PUT, DELETE; `PATCH /leidas` y `/{id}/leida` (también técnico) | Leer / gestionar |
+| `/api/catalogos` | GET | Leer |
+
+## Estructuras de datos
+
+- **`CustomLinkedList<T>`** (con `Node<T>`): lista ligada simple propia.
+- **`Cola<T>`**: cola FIFO. `ReporteService` arma la cola de reportes "Sin asignar" desde la base; `POST /api/reportes/pendientes/atender` atiende el que llegó primero y lo marca "En proceso".
+
+## Despliegue en Render
+
+1. El proyecto incluye `Dockerfile` y `.dockerignore`.
+2. En Render: **New → Web Service**, conectar este repositorio, rama `main` y entorno **Docker**.
+3. En **Environment**, agregar `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` y `CORS_ORIGENES` (con la URL de Vercel).
+4. Comprobar `GET <URL de Render>/api/health` y `GET <URL de Render>/api/health/db`.
+
+## Postman
+
+Importa `postman/AguaAlerta.postman_collection.json`:
+
+1. Cambia la variable `baseUrl` si usas la API de Render (por defecto `http://localhost:8080`).
+2. Escribe tu correo y contraseña en las variables `correo` y `password` (no las subas a GitHub).
+3. Ejecuta **Auth → Iniciar sesión**: el token se guarda solo en la variable `token`.
+
+Todas las peticiones usan `Bearer {{token}}`, menos Health, Público, registro y login.
